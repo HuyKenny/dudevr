@@ -23,6 +23,8 @@ const rules: string[] = [
 	'/category/guides/ /vr-porn-headset-guide/ 301',
 	'/sitemap.xml /sitemap_index.xml 301',
 	'/wp-sitemap.xml /sitemap_index.xml 301',
+	'/sitemaps.xml /sitemap_index.xml 301', // 404 inventory 22. 12. 2026: crawlers guess these
+	'/sitemap-index.xml /sitemap_index.xml 301',
 	'/post-sitemap.xml /sitemap_index.xml 301',
 	...Array.from({ length: 30 }, (_, i) => `/post-sitemap${i + 1}.xml /sitemap_index.xml 301`),
 	'/page-sitemap.xml /sitemap_index.xml 301',

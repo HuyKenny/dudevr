@@ -4,13 +4,15 @@ import Grid from '../../../components/Grid.astro';
 import Pager from '../../../components/Pager.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import { studios, byStudio, partner, pages, pageParam, jsonCrumbs, jsonItemList, fmtLen, STUDIO_SCORE, STUDIO_COLOR, STUDIO_TAGLINE, SITE, PER_PAGE, abs, thumb } from '../../../lib/data';
-const PARTNER_PAGES = 120; // VRSmash cards without own page: noindex pages, outbound only
 export function getStaticPaths() {
+	// Workers Free (20k files per deploy, 22. 12. 2026): studio listings ≤ 40 pages; VRSmash partner cards (no own page,
+	// noindex, outbound only) ≤ 20 pages. Scenes stay reachable through /vr-porn/ and performer pages.
+	const STUDIO_MAX_PAGES = 40, PARTNER_PAGES = 20;
 	return studios.flatMap((st) => {
-		const own = pages(byStudio.get(st.slug) ?? []);
+		const own = pages(byStudio.get(st.slug) ?? []).slice(0, STUDIO_MAX_PAGES).map((p) => ({ ...p, total: Math.min(p.total, STUDIO_MAX_PAGES) }));
 		const out = own.map((p) => ({ params: { studio: st.slug, page: pageParam(p.page) }, props: { ...p, st, extra: [] as any[], totalAll: p.total } }));
 		if (st.slug === 'vrsmash') {
-			const ext = partner.slice(0, 120 * 40);
+			const ext = partner.slice(0, PARTNER_PAGES * 40);
 			const extraPages = Math.ceil(ext.length / 40);
 			const totalAll = own.length + extraPages;
 			out.forEach((o) => (o.props.totalAll = totalAll));

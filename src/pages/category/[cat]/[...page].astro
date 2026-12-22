@@ -7,9 +7,10 @@ import { categories, byCat, pages, pageParam, jsonCrumbs, jsonItemList, MONEY, c
 import { fitTitle, fitDescription, catIndexable } from '../../../lib/seo';
 import { moneyCopy, franchiseCopy } from '../../../lib/money-copy';
 export function getStaticPaths() {
-	// 15 → 40 on 22. 11. 2026 (Workers Paid: 100k files). Deep pages put every scene within a few clicks of a category hub;
-	// at DR≈0 sitemaps alone don't get pages crawled.
-	const CAT_MAX_PAGES = 40;
+	// 15 → 40 on 22. 11. 2026 (Workers Paid: 100k files) → 10 on 22. 12. 2026 (Workers Free: 20k files per deploy).
+	// Every scene stays reachable through /vr-porn/ (uncapped), its performer pages and related-scene links;
+	// deeper category pages 301 to page 1 in the 404 Worker.
+	const CAT_MAX_PAGES = 10;
 	return categories.flatMap((c) => pages(byCat.get(c.slug) ?? []).slice(0, CAT_MAX_PAGES).map((p) => ({ params: { cat: c.slug, page: pageParam(p.page) }, props: { ...p, total: Math.min(p.total, CAT_MAX_PAGES), c } })));
 }
 const { page, total, items, c } = Astro.props;

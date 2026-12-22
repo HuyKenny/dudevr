@@ -6,7 +6,7 @@
  */
 import data from '../src/data/fallback.json';
 
-type Fallback = { cats: [string, number][]; syn: Record<string, string>; models: string[]; studios: string[]; scenes: string[]; feed: Record<string, string> };
+type Fallback = { cats: [string, number][]; syn: Record<string, string>; models: string[]; studios: string[]; scenes: string[]; feed: Record<string, string>; gone?: Record<string, string> };
 const D = data as Fallback;
 const CATS = new Map(D.cats);
 const MODELS = new Set(D.models);
@@ -57,6 +57,7 @@ function target(path: string): string | null {
 	if (!slug) return null;
 	if (SCENES.has(slug)) return `/${slug}/`;
 	if (D.feed[slug]) return `/${D.feed[slug]}/`;
+	if (D.gone?.[slug]) return D.gone[slug]; // scene page dropped for the Workers Free file budget → its performer/category
 	return guess(slug);
 }
 

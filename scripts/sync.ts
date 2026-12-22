@@ -273,7 +273,18 @@ for (const w of wpBySlug.values()) {
 }
 
 // ─── 4. VRSmash (curated subset gets a page, the rest is partner-only) ────
+// Workers Free (account on Free since 22. 12. 2026): max 20 000 static files per deploy, check-dist stops at 18 500.
+// Each scene page costs 2 files (HTML + card thumbnail); listings (categories ≤ 10 pages, models, /vr-porn/, studios),
+// sitemaps and assets are reserved below. The VR Bangers network + archived WordPress scenes always keep their page;
+// VRSmash fills what is left, best first (GSC impressions > hot performer > niche intent > curated), newest within a tier.
+// Demoted VRSmash scenes become partner cards and their URL 301s (404 Worker, fallback.json `gone`) to their model/category.
+const FILE_BUDGET = Number(process.env.DVR_FILE_BUDGET || 17900); // hard stop in check-dist: 18 500
+const LISTING_RESERVE = Number(process.env.DVR_LISTING_RESERVE || 3600);
+const SCENE_MAX = Math.floor((FILE_BUDGET - LISTING_RESERVE) / 2);
+const GSC_KEEP = new Set(readFileSync(join(SEED, 'gsc-keep.txt'), 'utf8').split('\n').filter((l) => l.startsWith('/')).map((l) => l.replace(/^\/|\/$/g, '')));
 const partner: { t: string; p: string; aff: string; len: number; d: string; m: string[]; c: string[]; res: string }[] = [];
+const vsCand: { scene: Scene; score: number; part: (typeof partner)[number] }[] = [];
+const gone: Scene[] = [];
 let vsIx = 0;
 const vsTxt = await fetchText(VRSMASH_FEED, 'vrsmash.txt');
 if (vsTxt) {
@@ -311,15 +322,25 @@ if (vsTxt) {
 			const slug = claimSlug(key, m[1], date.slice(0, 10));
 			for (const n of modelList) { const s = slugify(n); if (s && !modelNames.has(s)) modelNames.set(s, n); }
 			for (const tg of tagList) { const s = normCat(tg); if (s && !catNames.has(s)) catNames.set(s, decode(tg)); }
-			scenes.set(slug, {
+			const scene: Scene = {
 				s: slug, t, st: 'vrsmash', d: date.slice(0, 10), len: toSec(len), m: modelList.map(slugify), c: cats, p: poster.trim(), th: [],
 				aff: url.trim(), ix: true, desc: '', res, fov: tagList.includes('360') ? '360' : '180', src: 'vrsmash', ext: id,
-			});
-			vsIx++;
+			};
+			const score = (GSC_KEEP.has(slug) ? 1000 : 0) + (modelList.some((n) => HOT_MODELS.has(slugify(n))) ? 100 : 0) + (niche ? 50 : 0) + (curated ? 20 : 0);
+			vsCand.push({ scene, score, part: { t, p: poster.trim(), aff: url.trim(), len: toSec(len), d: date.slice(0, 10), m: modelList.slice(0, 3), c: cats.slice(0, 6), res } });
 		} else if (!dup && !lowQuality && poster) {
 			partner.push({ t, p: poster.trim(), aff: url.trim(), len: toSec(len), d: date.slice(0, 10), m: modelList.slice(0, 3), c: cats.slice(0, 6), res });
 		}
 	}
+}
+{
+	const room = Math.max(0, SCENE_MAX - scenes.size);
+	vsCand.sort((a, b) => b.score - a.score || b.scene.d.localeCompare(a.scene.d) || a.scene.s.localeCompare(b.scene.s));
+	for (const [i, c] of vsCand.entries()) {
+		if (i < room) { scenes.set(c.scene.s, c.scene); vsIx++; }
+		else { gone.push(c.scene); partner.push(c.part); }
+	}
+	stats.vrsmashCut = gone.length;
 }
 
 // ─── 4b. Images that lived on the old WordPress (now locked) → local copies in public/legacy ──
@@ -455,10 +476,17 @@ writeFileSync(join(OUT, 'fallback.json'), JSON.stringify({
 	studios: STUDIOS.map((x) => x.slug),
 	scenes: all.map((x) => x.s),
 	feed: Object.fromEntries([...feedSlugToScene].filter(([k, v]) => k !== v)),
+	// demoted VRSmash scenes (file budget) → their first performer page, else their most specific category, else the studio
+	gone: Object.fromEntries(gone.map((g) => {
+		const m = g.m.map(slugify).find((x) => modelKeep.has(x) && (modelCount.get(x) || 0) > 0);
+		const c = g.c.filter((x) => catKeep.has(x) && (catCount.get(x) || 0) > 0).sort((a, b) => (catCount.get(a) || 0) - (catCount.get(b) || 0))[0];
+		return [g.s, m ? `/model/${m}/` : c ? `/category/${c}/` : '/studio/vrsmash/'];
+	})),
 }));
 // Registry only grows; sort for stable diffs.
 writeFileSync(join(SEED, 'registry.json'), JSON.stringify(Object.fromEntries(Object.entries(registry).sort(([a], [b]) => a.localeCompare(b))), null, 0).replace(/},"/g, '},\n"') + '\n');
 
 console.log('feeds', stats);
 console.log(`internal prose links: ${linkFixed} remapped, ${linkDropped} unwrapped (no such page)`);
+console.log(`scene budget ${SCENE_MAX} (files ${FILE_BUDGET} − listings ${LISTING_RESERVE}, ÷2) · VRSmash candidates ${vsCand.length}, cut ${gone.length}`);
 console.log(`scenes ${all.length} (archived WP ${archived}, VRSmash pages ${vsIx}) · partner cards ${partner.length} · categories ${catPages.length} · models ${modelPages.length}`);

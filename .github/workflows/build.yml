@@ -82,6 +82,9 @@ jobs:
       - name: Deploy (static assets only)
         if: env.HAS_CF == 'true'
         run: |
+          # Workers Free: 20 000 static files per version (account on Free since 22. 12. 2026). Never create another Worker.
+          n=$(find dist -type f ! -name _redirects ! -name _headers | wc -l); echo "dist files: $n / 18500"
+          [ "$n" -le 18500 ] || { echo "over the Workers Free file budget - not uploading"; exit 1; }
           npx wrangler deploy 2>&1 | tee /tmp/deploy.log
           grep -q "Uploaded\|No updated asset files\|Deployed" /tmp/deploy.log || { echo "deploy did not confirm upload"; exit 1; }
         env:

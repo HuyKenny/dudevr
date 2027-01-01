@@ -78,7 +78,7 @@ function sitesGuide(): Guide {
 	};
 	return {
 		slug: 'best-vr-porn-sites',
-		title: 'Best VR Porn Sites in 2026: 7 Studios Compared',
+		title: 'Best VR Porn Sites: 7 Studios Compared',
 		desc: 'The best VR porn sites compared: VR Bangers, AR Porn, VR Conk, BlowVR, VRB Trans, VRB Gay and VRSmash — scene counts, 8K share, length and who each is for.',
 		date: '2026-11-22T12:00:00', modified: '2026-11-22T12:00:00',
 		content: `
@@ -118,9 +118,9 @@ ${sec('vrsmash', '7. VRSmash — biggest library', `<p>A marketplace of dozens o
 // ── WordPress-era guide, retitled for the query people actually type ──
 const OVERRIDES: Record<string, Partial<Guide> & { intro?: string; outro?: string }> = {
 	'vr-porn-headset-guide': {
-		title: 'Best VR Headset for Porn (2026): Quest 3 vs 3S',
-		h1: 'Best VR Headset for Porn (2026): Quest 3 vs 3S vs PS VR2',
-		desc: 'The best VR headset for porn in 2026: Meta Quest 3 for the sharpest picture, Quest 3S for the lowest price, PS VR2 only for PS5 owners. What to skip and why.',
+		title: 'Best VR Headset for Porn: Quest 3 vs 3S',
+		h1: 'Best VR Headset for Porn: Quest 3 vs 3S vs PS VR2',
+		desc: 'The best VR headset for porn: Meta Quest 3 for the sharpest picture, Quest 3S for the lowest price, PS VR2 only for PS5 owners. What to skip and why.',
 		modified: '2026-11-22T12:00:00',
 		intro: `<p><b>Short answer:</b> the best VR headset for porn is the <b>Meta Quest 3</b> — sharp pancake lenses, color passthrough for <a href="/category/passthrough/">AR scenes</a> and no PC needed. The <b>Quest 3S</b> is the budget pick. Details and alternatives below.</p>`,
 		outro: `<h2>Next step</h2><p>Got the headset? Read <a href="/how-to-watch-vr-porn-on-quest/">how to watch VR porn on a Quest</a> and compare the <a href="/best-vr-porn-sites/">best VR porn sites</a>.</p>`,
